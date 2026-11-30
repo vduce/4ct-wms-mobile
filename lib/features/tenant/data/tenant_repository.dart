@@ -47,7 +47,7 @@ class TenantRepository {
     final tenant = response.data?['data'] as Map<String, Object?>? ?? {};
     final branding = _brandingFromTenantJson(tenant);
     final dateTimeSettings = _dateTimeSettingsFromTenantJson(tenant);
-    await _cacheBranding(branding);
+    await cacheBranding(branding);
     await _cacheDateTimeSettings(dateTimeSettings);
     return TenantPresentationSettings(
       branding: branding,
@@ -58,12 +58,11 @@ class TenantRepository {
   Future<TenantBranding> fetchBrandingBySlug(String slug) async {
     final response = await _dio.get<Map<String, Object?>>(
       '/tenants/branding/${Uri.encodeComponent(slug)}',
+      options: publicRequestOptions(),
     );
     final body = response.data ?? {};
     final tenant = body['data'] as Map<String, Object?>? ?? body;
-    final branding = _brandingFromTenantJson(tenant);
-    await _cacheBranding(branding);
-    return branding;
+    return _brandingFromTenantJson(tenant);
   }
 
   TenantBranding _brandingFromTenantJson(Map<String, Object?> tenant) {
@@ -80,7 +79,7 @@ class TenantRepository {
     return AppDateTimeSettings.fromJson(Map<String, Object?>.from(config));
   }
 
-  Future<void> _cacheBranding(TenantBranding branding) {
+  Future<void> cacheBranding(TenantBranding branding) {
     return _store.setString(
       SessionKeys.cachedBranding,
       jsonEncode(branding.toJson()),

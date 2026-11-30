@@ -16,13 +16,18 @@ class AuthRepository {
   final Dio _dio;
 
   Future<void> requestOtp(String username) async {
-    await _dio.post<void>('/auth/request-otp', data: {'username': username});
+    await _dio.post<void>(
+      '/auth/request-otp',
+      data: {'username': username},
+      options: publicRequestOptions(),
+    );
   }
 
   Future<UserSession> verifyOtp(String otp) async {
     final response = await _dio.post<Map<String, dynamic>>(
       '/auth/verify-otp',
       data: {'otp': otp},
+      options: publicRequestOptions(),
     );
     final data = _unwrapData(response.data);
     return _sessionFromTokenPair(data);
@@ -35,6 +40,7 @@ class AuthRepository {
     final response = await _dio.post<Map<String, dynamic>>(
       '/auth/login-password',
       data: {'username': username, 'password': password},
+      options: publicRequestOptions(),
     );
     final data = _unwrapData(response.data);
     return _sessionFromTokenPair(data);

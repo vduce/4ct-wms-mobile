@@ -8,6 +8,10 @@ import '../logging/app_logger.dart';
 import '../storage/secure_storage.dart';
 import '../storage/session_keys.dart';
 
+const _publicRequest = 'publicRequest';
+
+Options publicRequestOptions() => Options(extra: {_publicRequest: true});
+
 final dioProvider = Provider<Dio>((ref) {
   final config = ref.watch(environmentConfigProvider);
   final dio = Dio(
@@ -38,14 +42,32 @@ class AuthTenantInterceptor extends Interceptor {
   AuthTenantInterceptor(this._ref);
 
   final Ref _ref;
+  static const _storageReadTimeout = Duration(seconds: 8);
 
   @override
   Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
+    if (options.extra[_publicRequest] == true) {
+      handler.next(options);
+      return;
+    }
     final storage = _ref.read(secureStorageProvider);
-    final token = await storage.read(SessionKeys.authToken);
+    final String? token;
+    try {
+      token = await storage
+          .read(SessionKeys.authToken)
+          .timeout(_storageReadTimeout);
+    } catch (_) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: const AppFailure(message: 'Unable to read the saved session.'),
+        ),
+      );
+      return;
+    }
     final tenant = _ref.read(activeTenantProvider);
 
     if (token != null && token.isNotEmpty) {
@@ -103,19 +125,23 @@ class AuthTenantInterceptor extends Interceptor {
 
     if (response?.statusCode != 401 ||
         alreadyRetried ||
+        requestOptions.extra[_publicRequest] == true ||
         path.contains('/auth/refresh')) {
       return false;
     }
 
-    final storage = _ref.read(secureStorageProvider);
-    final refreshToken = await storage.read(SessionKeys.refreshToken);
-    if (refreshToken == null || refreshToken.isEmpty) return false;
-
     try {
+      final storage = _ref.read(secureStorageProvider);
+      final refreshToken = await storage
+          .read(SessionKeys.refreshToken)
+          .timeout(_storageReadTimeout);
+      if (refreshToken == null || refreshToken.isEmpty) return false;
       final config = _ref.read(environmentConfigProvider);
       final refreshDio = Dio(
         BaseOptions(
           baseUrl: config.apiBaseUrl,
+          connectTimeout: requestOptions.connectTimeout,
+          receiveTimeout: requestOptions.receiveTimeout,
           headers: {'Content-Type': 'application/json'},
         ),
       );
