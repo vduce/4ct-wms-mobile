@@ -83,14 +83,17 @@ class FeedbackRepository {
   }
 
   Future<FeedbackMetrics> fetchMetrics(String washroomId) async {
-    final response = await _dio.get<Map<String, Object?>>(
-      '/dashboard/feedback-screen/$washroomId',
-    );
-    final metrics = FeedbackMetrics.fromJson(_unwrapData(response.data));
-
+    final metrics = await fetchSensorMetrics(washroomId);
     final temperature =
         metrics.temperatureCelsius ?? await _fetchLiveTemperatureCelsius();
     return metrics.copyWith(temperatureCelsius: temperature);
+  }
+
+  Future<FeedbackMetrics> fetchSensorMetrics(String washroomId) async {
+    final response = await _dio.get<Map<String, Object?>>(
+      '/dashboard/feedback-screen/$washroomId',
+    );
+    return FeedbackMetrics.fromJson(_unwrapData(response.data));
   }
 
   Future<num?> _fetchLiveTemperatureCelsius() async {
@@ -162,6 +165,14 @@ class FeedbackRepository {
     return const [];
   }
 }
+
+final feedbackLiveMetricsProvider = StreamProvider.autoDispose
+    .family<FeedbackMetrics, String>((ref, washroomId) {
+      final repository = ref.watch(feedbackRepositoryProvider);
+      return Stream<void>.periodic(
+        const Duration(minutes: 1),
+      ).asyncMap((_) => repository.fetchSensorMetrics(washroomId));
+    }, retry: (_, _) => null);
 
 final feedbackDeviceStateProvider = FutureProvider<FeedbackDeviceState>((
   ref,

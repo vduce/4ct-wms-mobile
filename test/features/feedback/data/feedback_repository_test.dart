@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:washroom_ops/features/feedback/data/feedback_repository.dart';
 
@@ -111,6 +112,49 @@ void main() {
     },
   );
 
+  testWidgets('refreshes telemetry and recovers after a failed poll', (
+    tester,
+  ) async {
+    var footfall = 4;
+    var statusCode = 200;
+    final adapter = _FeedbackAdapter(
+      payload: const {},
+      payloadForRequest: (_) => {
+        'data': {
+          'metrics': {'footfall': footfall},
+        },
+      },
+      statusCodeForRequest: (_) => statusCode,
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        feedbackRepositoryProvider.overrideWithValue(
+          FeedbackRepository(_dioWith(adapter)),
+        ),
+      ],
+    );
+    final provider = feedbackLiveMetricsProvider('washroom-1');
+    final subscription = container.listen(provider, (_, _) {});
+    addTearDown(subscription.close);
+    expect(adapter.paths, isEmpty);
+
+    await tester.pump(const Duration(minutes: 1));
+    expect(container.read(provider).value?.footfall, 4);
+
+    statusCode = 503;
+    await tester.pump(const Duration(minutes: 1));
+    expect(container.read(provider).hasError, isTrue);
+    expect(container.read(provider).value?.footfall, 4);
+
+    statusCode = 200;
+    footfall = 8;
+    await tester.pump(const Duration(minutes: 1));
+    expect(container.read(provider).value?.footfall, 8);
+    expect(adapter.paths, List.filled(3, '/dashboard/feedback-screen/washroom-1'));
+    subscription.close();
+    await tester.pump();
+  });
+
   test('loads all location washrooms for development preview', () async {
     final adapter = _FeedbackAdapter(
       payload: {
@@ -207,12 +251,14 @@ class _FeedbackAdapter implements HttpClientAdapter {
     required this.payload,
     this.statusCode = 200,
     this.payloadForRequest,
+    this.statusCodeForRequest,
   });
 
   final Map<String, Object?> payload;
   final int statusCode;
   final Map<String, Object?> Function(RequestOptions options)?
   payloadForRequest;
+  final int Function(RequestOptions options)? statusCodeForRequest;
   final List<String> paths = [];
   final List<RequestOptions> requests = [];
 
@@ -226,7 +272,7 @@ class _FeedbackAdapter implements HttpClientAdapter {
     requests.add(options);
     return ResponseBody.fromString(
       jsonEncode(payloadForRequest?.call(options) ?? payload),
-      statusCode,
+      statusCodeForRequest?.call(options) ?? statusCode,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },

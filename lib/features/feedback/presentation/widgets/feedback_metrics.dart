@@ -87,6 +87,17 @@ List<FeedbackScreensaverMetricItem> buildFeedbackScreensaverMetrics(
       color: const Color(0xFFFF9D25),
       progress: _odourProgress(metrics.odour),
     ),
+    FeedbackScreensaverMetricItem(
+      label: l10n.metricFootfallLabel,
+      value: _formatMetricNumber(metrics.footfall),
+      status: status(
+        available: metrics.footfall != null,
+        provided: metrics.footfallStatus ?? l10n.metricFootfallStatusToday,
+      ),
+      icon: Icons.directions_walk_rounded,
+      color: const Color(0xFF2C78D9),
+      progress: null,
+    ),
   ];
 }
 

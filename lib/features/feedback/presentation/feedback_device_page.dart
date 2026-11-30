@@ -68,6 +68,10 @@ class _FeedbackDevicePageState extends ConsumerState<FeedbackDevicePage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(feedbackDeviceStateProvider);
+    final washroomId = state.value?.washroom?.id;
+    final liveMetrics = washroomId == null
+        ? null
+        : ref.watch(feedbackLiveMetricsProvider(washroomId)).value;
     final previewWashroomId = kDebugMode
         ? ref.watch(feedbackPreviewWashroomIdProvider)
         : null;
@@ -121,8 +125,10 @@ class _FeedbackDevicePageState extends ConsumerState<FeedbackDevicePage> {
                     key: const ValueKey('screensaver'),
                     brandingName: branding.appName,
                     videoUrl: environment.feedbackVideoUrl,
-                    metrics: data.metrics,
-                    temperatureCelsius: data.metrics.temperatureCelsius,
+                    metrics: liveMetrics ?? data.metrics,
+                    temperatureCelsius:
+                        liveMetrics?.temperatureCelsius ??
+                        data.metrics.temperatureCelsius,
                     feedbackQrUrl: _feedbackQrUrl(data.washroom),
                     bottomContentPadding: kDebugMode
                         ? _debugFooterClearance

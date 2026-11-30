@@ -47,7 +47,7 @@ void main() {
     expect(find.text('0 of 15'), findsOneWidget);
     expect(find.text('0.18'), findsOneWidget);
     expect(find.text('Stale data'), findsNWidgets(3));
-    expect(find.text('Unavailable'), findsOneWidget);
+    expect(find.text('Unavailable'), findsNWidgets(2));
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -59,6 +59,7 @@ void main() {
       aqi: 18,
       occupied: 3,
       totalOccupancy: 4,
+      footfall: 0,
       cubicleOccupancy: const FeedbackCubicleOccupancy(
         occupied: 3,
         total: 4,
@@ -109,7 +110,8 @@ void main() {
     expect(find.text('Moderate'), findsOneWidget);
     expect(find.text('58% occupied'), findsOneWidget);
     expect(find.text('3 of 4'), findsOneWidget);
-    expect(find.text('Footfall'), findsNothing);
+    expect(find.text('Footfall'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
     expect(find.text('9'), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -169,6 +171,7 @@ void main() {
                   odour: 0.18,
                   occupied: 0,
                   totalOccupancy: 1,
+                  footfall: 17,
                   cubicleOccupancy: const FeedbackCubicleOccupancy(
                     occupied: 0,
                     total: 1,
@@ -201,6 +204,7 @@ void main() {
       );
 
       expect(find.text('Washroom Occupancy'), findsOneWidget);
+      expect(find.text('Footfall'), findsOneWidget);
       expect(find.text('0 of 1'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

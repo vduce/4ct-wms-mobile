@@ -293,6 +293,7 @@ class _TabletScreensaverHome extends StatelessWidget {
     final edgePadding = size.width < 900 ? 18.0 : 34.0;
     final metricWidth = math.min(210.0, math.max(148.0, size.width * 0.17));
     final columnGap = shortHeight ? 10.0 : 16.0;
+    final footfall = metrics.last;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -386,7 +387,7 @@ class _TabletScreensaverHome extends StatelessWidget {
                 SizedBox(
                   width: metricWidth,
                   child: FeedbackTabletMetricColumn(
-                    items: metrics.skip(2).toList(),
+                    items: metrics.skip(2).take(2).toList(),
                     compact: compact,
                     gap: columnGap,
                   ),
@@ -398,7 +399,14 @@ class _TabletScreensaverHome extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: metricWidth),
+              SizedBox(
+                width: metricWidth,
+                child: FeedbackMetricStatusCard(
+                  item: footfall,
+                  compact: true,
+                  horizontal: false,
+                ),
+              ),
               SizedBox(width: columnGap),
               Expanded(
                 flex: 4,
