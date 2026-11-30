@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:washroom_ops/app/localization/locale_controller.dart';
 import 'package:washroom_ops/app/theme/app_theme.dart';
@@ -9,6 +9,7 @@ import 'package:washroom_ops/features/feedback/data/feedback_repository.dart';
 import 'package:washroom_ops/features/feedback/domain/feedback_models.dart';
 import 'package:washroom_ops/features/feedback/presentation/feedback_device_page.dart';
 import 'package:washroom_ops/features/tenant/domain/tenant_models.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -220,7 +221,7 @@ class _TestApp extends ConsumerWidget {
       darkTheme: AppTheme.dark(branding),
       themeMode: ref.watch(themeModeControllerProvider) ?? ThemeMode.light,
       locale: ref.watch(localeControllerProvider),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(
         data: MediaQueryData(size: viewportSize),

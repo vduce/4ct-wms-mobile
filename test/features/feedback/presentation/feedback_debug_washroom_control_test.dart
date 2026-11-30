@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:washroom_ops/features/feedback/domain/feedback_models.dart';
 import 'package:washroom_ops/features/feedback/presentation/widgets/feedback_debug_washroom_control.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -120,7 +121,7 @@ class _DebugPreviewHarness extends StatelessWidget {
       theme: ThemeData.light(),
       darkTheme: ThemeData.dark(),
       themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaler: textScaler),

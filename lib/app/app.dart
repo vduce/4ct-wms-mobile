@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/date/date_time.dart';
 import '../features/auth/data/session_controller.dart';
@@ -9,6 +9,7 @@ import '../features/auth/domain/user_session.dart';
 import '../features/notifications/data/notification_service.dart';
 import '../features/notifications/data/push_preference_controller.dart';
 import '../features/tenant/data/tenant_controller.dart';
+import '../l10n/app_localizations_context.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'localization/locale_controller.dart';
 import 'router/app_router.dart';
@@ -66,7 +67,7 @@ class _WashroomOpsAppState extends ConsumerState<WashroomOpsApp> {
         darkTheme: AppTheme.dark(branding),
         themeMode: preferredThemeMode ?? branding.themeMode,
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
       ),

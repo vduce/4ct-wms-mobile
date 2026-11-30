@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/airport_feedback_design_tokens.dart';
 import 'app_gradient_button.dart';

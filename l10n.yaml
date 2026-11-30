@@ -4,3 +4,5 @@ output-dir: lib/l10n/generated
 output-localization-file: app_localizations.dart
 output-class: AppLocalizations
 nullable-getter: false
+# Flutter 3.50 gen-l10n still emits legacy delegates. The app uses the standalone delegates.
+header: '// ignore_for_file: deprecated_member_use'

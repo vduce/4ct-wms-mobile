@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:washroom_ops/features/feedback/domain/feedback_models.dart';
 import 'package:washroom_ops/features/feedback/presentation/widgets/feedback_qr.dart';
 import 'package:washroom_ops/features/feedback/presentation/widgets/feedback_screensaver_panel.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -23,7 +24,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(
               body: Stack(

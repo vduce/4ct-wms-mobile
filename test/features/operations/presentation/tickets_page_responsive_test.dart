@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:washroom_ops/features/auth/data/session_controller.dart';
 import 'package:washroom_ops/features/auth/domain/user_session.dart';
 import 'package:washroom_ops/features/operations/data/operations_repository.dart';
@@ -9,6 +9,7 @@ import 'package:washroom_ops/features/operations/presentation/operations_home_pa
 import 'package:washroom_ops/features/operations/presentation/ticket_detail_page.dart';
 import 'package:washroom_ops/features/operations/presentation/ticket_history_page.dart';
 import 'package:washroom_ops/features/operations/presentation/tickets_page.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -80,6 +81,7 @@ void main() {
               (ref) async => tickets,
             ),
             supervisedWashroomsProvider.overrideWith((ref) async => const []),
+            supervisedRostersProvider.overrideWith((ref) async => const []),
           ],
           child: const _TestApp(home: OperationsHomePage()),
         ),
@@ -104,7 +106,7 @@ void main() {
             ),
           ],
           child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: ThemeData(
               useMaterial3: true,
@@ -209,7 +211,7 @@ class _TestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         useMaterial3: true,

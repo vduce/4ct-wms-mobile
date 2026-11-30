@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:washroom_ops/features/operations/domain/ticket_models.dart';
 import 'package:washroom_ops/features/operations/presentation/widgets/operations_passenger_flow_sheet.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -63,7 +64,7 @@ void main() {
             textScaler: TextScaler.linear(testCase.textScale),
           ),
           child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             theme: ThemeData(
               useMaterial3: true,
@@ -95,7 +96,7 @@ void main() {
   testWidgets('passenger flow sheet shows empty state', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: Align(

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:washroom_ops/app/localization/locale_controller.dart';
+import 'package:washroom_ops/l10n/app_localizations_context.dart';
 import 'package:washroom_ops/l10n/generated/app_localizations.dart';
 
 void main() {
@@ -17,6 +18,24 @@ void main() {
     final hindi = await AppLocalizations.delegate.load(const Locale('hi'));
     expect(hindi.appTitle, 'स्मार्ट शौचालय प्रबंधन');
     expect(hindi.homeGreeting('आरव'), 'नमस्ते आरव');
+  });
+
+  testWidgets('Material widgets and app strings load in Hindi', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('hi'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        home: Builder(
+          builder: (context) => Text(
+            '${context.l10n.appTitle} ${MaterialLocalizations.of(context).okButtonLabel}',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('स्मार्ट शौचालय प्रबंधन ठीक है'), findsOneWidget);
   });
 
   test('locale selection is persisted and restored', () async {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 abstract final class AirportFeedbackAssets {
   static const mialLogo = 'assets/branding/mial-logo.svg';
