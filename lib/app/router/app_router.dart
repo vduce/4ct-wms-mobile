@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,7 +76,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/feedback/screensaver',
-            builder: (_, _) => const FeedbackDevicePage(),
+            builder: (_, _) => const PopScope<void>(
+              canPop: false,
+              child: FeedbackDevicePage(),
+            ),
           ),
         ],
       ),
